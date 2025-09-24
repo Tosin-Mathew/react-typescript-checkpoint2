@@ -1,0 +1,207 @@
+I'll convert both code snippets to TypeScript with detailed comments explaining each step. Here's the conversion process:
+
+## Code 01 Conversion: Functional Component with Props
+
+```typescript
+// Step 1: Import React with TypeScript support
+// We import React to use JSX and TypeScript types
+import React from 'react';
+
+// Step 2: Define an interface for the component props
+// This ensures type safety for the props passed to the component
+interface GreetingProps {
+  name: string; // 'name' prop must be a string
+}
+
+// Step 3: Convert the functional component to TypeScript
+// We use React.FC (Function Component) generic type with our props interface
+// This provides type checking for props and return type
+const Greeting: React.FC<GreetingProps> = ({ name }) => {
+  // Step 4: The component return type is inferred as JSX.Element
+  // TypeScript ensures we return valid JSX
+  return <div>Hello, {name}!</div>;
+};
+
+// Step 5: Export the component for use in other files
+// TypeScript will check imports/exports for consistency
+export default Greeting;
+```
+
+### Alternative Approach with Explicit Return Type:
+```typescript
+import React from 'react';
+
+interface GreetingProps {
+  name: string;
+}
+
+// Explicitly defining return type (optional - usually inferred)
+const Greeting = ({ name }: GreetingProps): JSX.Element => {
+  return <div>Hello, {name}!</div>;
+};
+
+export default Greeting;
+```
+
+## Code 02 Conversion: Class Component with State
+
+```typescript
+// Step 1: Import React with Component and necessary types
+// Component is imported from React for class components
+import React, { Component } from 'react';
+
+// Step 2: Define interfaces for Props and State
+// Even if props are empty, it's good practice to define an interface
+interface CounterProps {
+  // We can add props here if needed in the future
+  // Example: initialCount?: number;
+}
+
+interface CounterState {
+  count: number; // State must have a 'count' property of type number
+}
+
+// Step 3: Convert class component to TypeScript with generics
+// Component<Props, State> provides type checking for both props and state
+class Counter extends Component<CounterProps, CounterState> {
+  
+  // Step 4: Define state with proper typing
+  // TypeScript ensures state matches CounterState interface
+  state: CounterState = {
+    count: 0
+  };
+
+  // Step 5: Type the class method
+  // We use arrow function to automatically bind 'this'
+  // Return type is void since it doesn't return anything
+  increment = (): void => {
+    // Step 6: setState is now type-safe
+    // TypeScript ensures we only update with valid state properties
+    this.setState({ count: this.state.count + 1 });
+    
+    // Alternative using previous state (recommended for state updates)
+    // this.setState(prevState => ({ count: prevState.count + 1 }));
+  };
+
+  // Step 7: Type the render method
+  // Return type is JSX.Element (though it's usually inferred)
+  render(): JSX.Element {
+    return (
+      <div>
+        {/* Step 8: TypeScript ensures we only access valid state properties */}
+        <p>Count: {this.state.count}</p>
+        
+        {/* Step 9: Event handler is properly typed */}
+        <button onClick={this.increment}>Increment</button>
+      </div>
+    );
+  }
+}
+
+// Step 10: Export the component
+export default Counter;
+```
+
+### Enhanced Version with Optional Props:
+```typescript
+import React, { Component } from 'react';
+
+// Enhanced interface with optional props
+interface CounterProps {
+  initialCount?: number; // Optional prop with default value
+  step?: number; // Optional step value for increment
+}
+
+interface CounterState {
+  count: number;
+}
+
+class Counter extends Component<CounterProps, CounterState> {
+  // Step 11: Default props for TypeScript (alternative approach)
+  static defaultProps: CounterProps = {
+    initialCount: 0,
+    step: 1
+  };
+
+  constructor(props: CounterProps) {
+    super(props);
+    
+    // Step 12: Initialize state in constructor for props-dependent state
+    this.state = {
+      count: props.initialCount || 0
+    };
+  }
+
+  increment = (): void => {
+    const step = this.props.step || 1;
+    this.setState(prevState => ({ 
+      count: prevState.count + step 
+    }));
+  };
+
+  render(): JSX.Element {
+    return (
+      <div>
+        <p>Count: {this.state.count}</p>
+        <button onClick={this.increment}>
+          Increment by {this.props.step || 1}
+        </button>
+      </div>
+    );
+  }
+}
+
+export default Counter;
+```
+
+## Summary of Conversion Steps:
+
+### For Functional Components (Code 01):
+1. **Import React** - Standard import for TypeScript React projects
+2. **Define Props Interface** - Create an interface describing expected props
+3. **Type the Component** - Use `React.FC<Props>` or explicit prop typing
+4. **Type Props in Parameters** - Destructure props with type annotation
+5. **Export with Type Safety** - TypeScript checks import/export consistency
+
+### For Class Components (Code 02):
+1. **Import Component** - Import `Component` from React
+2. **Define Props and State Interfaces** - Create interfaces for both
+3. **Extend Component with Generics** - `Component<Props, State>`
+4. **Type State Property** - Explicitly type the state object
+5. **Type Methods** - Add return types to class methods
+6. **Type Event Handlers** - Ensure proper typing for DOM events
+7. **Type Render Method** - Optional explicit return type for render
+8. **Use Type-Safe setState** - TypeScript validates state updates
+
+## Benefits of TypeScript Conversion:
+
+1. **Type Safety** - Catch errors at compile time rather than runtime
+2. **Better IDE Support** - Autocomplete, refactoring, and intelligent suggestions
+3. **Self-Documenting Code** - Interfaces clearly define expected data shapes
+4. **Easier Maintenance** - Clear contracts between components
+5. **Early Error Detection** - Type mismatches are caught during development
+
+## Usage Example with Type Safety:
+
+```typescript
+// App.tsx - Using the converted components
+import React from 'react';
+import Greeting from './Greeting';
+import Counter from './Counter';
+
+const App: React.FC = () => {
+  return (
+    <div>
+      {/* TypeScript will error if 'name' prop is missing or wrong type */}
+      <Greeting name="TypeScript Developer" />
+      
+      {/* TypeScript ensures we only pass valid props */}
+      <Counter />
+    </div>
+  );
+};
+
+export default App;
+```
+
+This conversion ensures that both components are fully type-safe and benefit from all TypeScript features while maintaining their original functionality.
